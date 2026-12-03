@@ -1,4 +1,60 @@
 
+lucas899yy
+Teste1
+Repository navigation
+Code
+Issues
+Pull requests
+Agents
+Actions
+Projects
+Wiki
+Security and quality
+Insights
+Open a pull request
+Create a new pull request by comparing changes across two branches. If you need to, you can also . Learn more about diff comparisons here.
+...
+ Able to merge. These branches can be automatically merged.
+@lucas899yy
+Add a title
+*
+Add files via upload
+
+Add a description
+Comment
+ 
+
+Add your description here...
+Remember, contributions to this repository should follow our GitHub Community Guidelines.
+️
+Reviewers
+No reviews
+Assignees
+No one—
+Labels
+None yet
+Projects
+None yet
+Milestone
+No milestone
+Development
+Use Closing keywords in the description to automatically close issues
+
+Helpful resources
+GitHub Community Guidelines
+ 1 commit
+ 1 file changed
+ 1 contributor
+Commits on Dec 3, 2026
+Add files via upload
+
+@lucas899yy
+lucas899yy authored now
+ Showing  with 254 additions and 0 deletions.
+ 254 changes: 254 additions & 0 deletions254  
+build_tudo_em_um (2).yml
+Original file line number	Diff line number	Diff line change
+@@ -0,0 +1,254 @@
 name: build
 on:
   workflow_dispatch:
@@ -33,40 +89,39 @@ jobs:
           using System.IO;
           using UnityEngine;
           using UnityEngine.Networking;
-
           namespace UMS
           {
               [Serializable]
               public class Cfg { public bool freecam, doublejump, fps, fly, lowgrav; public float speed = 1f; }
-
               public static class Boot
               {
+                  public static void Log(string m)
+                  {
+                      try { File.AppendAllText(Path.Combine(Application.persistentDataPath, "ums_log.txt"), DateTime.Now.ToString("HH:mm:ss") + " " + m + "\n"); } catch { }
+                  }
                   [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
                   public static void Init()
                   {
+                      Log("Init chamado");
                       if (GameObject.Find("UMS_Runner") != null) return;
                       var go = new GameObject("UMS_Runner");
                       UnityEngine.Object.DontDestroyOnLoad(go);
                       go.AddComponent<Runner>();
                   }
               }
-
               public class Runner : MonoBehaviour
               {
                   Cfg c = new Cfg();
                   bool open, jumpReq, upHeld, downHeld;
                   Vector3 g0;
-
                   // jogador (pulo duplo)
                   Transform pl; CharacterController cc; Rigidbody rb;
                   float nextFind, vy; int jumps;
-
                   // câmera livre
                   bool fcOn; Camera cam; Transform camParent; Vector3 camPos; Quaternion camRot;
                   readonly List<MonoBehaviour> disabled = new List<MonoBehaviour>();
                   float yaw, pitch;
                   int mvId = -1, lkId = -1; Vector2 mvStart, mv, lk;
-
                   IEnumerator Start()
                   {
                       string p = Application.streamingAssetsPath + "/ums_mods.json", t = null;
@@ -79,21 +134,19 @@ jobs:
                           }
                       }
                       else if (File.Exists(p)) t = File.ReadAllText(p);
+                      Boot.Log("config: " + (t ?? "(nao encontrada)"));
                       if (!string.IsNullOrEmpty(t)) { try { JsonUtility.FromJsonOverwrite(t, c); } catch { } }
                       g0 = Physics.gravity; ApplyGrav();
                       if (c.fps) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; }
                       SetFree(c.freecam);
                   }
-
                   void Update()
                   {
                       if (Time.timeScale > 0f) Time.timeScale = c.speed;
                       if (c.doublejump) DoubleJump();
                       if (c.fly) Fly();
                   }
-
                   void ApplyGrav() { Physics.gravity = c.lowgrav ? g0 * 0.3f : g0; }
-
                   // ---------- VOAR ----------
                   // Rigidbody: gravidade desligada, ▲/▼ (ou E/Q) sobem e descem.
                   // CharacterController: segure ▲ para subir (a gravidade do jogo continua agindo).
@@ -104,7 +157,6 @@ jobs:
                       if (rb != null && cc == null) { rb.useGravity = false; var v = rb.velocity; v.y = up * 8f; rb.velocity = v; }
                       else if (cc != null && up != 0) cc.Move(Vector3.up * up * 8f * Time.deltaTime);
                   }
-
                   // ---------- PULO DUPLO ----------
                   void FindPlayer()
                   {
@@ -115,13 +167,11 @@ jobs:
                       foreach (var r in FindObjectsOfType<Rigidbody>())
                           if (!r.isKinematic) { rb = r; pl = r.transform; return; }
                   }
-
                   bool Grounded()
                   {
                       if (cc != null) return cc.isGrounded;
                       return Physics.Raycast(pl.position + Vector3.up * 0.2f, Vector3.down, 0.6f);
                   }
-
                   void DoubleJump()
                   {
                       if (pl == null) { if (Time.unscaledTime > nextFind) { nextFind = Time.unscaledTime + 2f; FindPlayer(); } return; }
@@ -136,7 +186,6 @@ jobs:
                       }
                       if (cc != null && vy > 0f) { cc.Move(Vector3.up * vy * Time.deltaTime); vy -= 25f * Time.deltaTime; }
                   }
-
                   // ---------- CÂMERA LIVRE ----------
                   void SetFree(bool on)
                   {
@@ -167,7 +216,6 @@ jobs:
                           disabled.Clear();
                       }
                   }
-
                   void ReadTouches()
                   {
                       foreach (var t in Input.touches)
@@ -189,7 +237,6 @@ jobs:
                           }
                       }
                   }
-
                   void LateUpdate()
                   {
                       if (!fcOn) { upHeld = downHeld = false; return; }
@@ -207,7 +254,6 @@ jobs:
                       tr.position += (tr.rotation * dir + Vector3.up * up) * spd * dt;
                       upHeld = downHeld = false;
                   }
-
                   // ---------- MENU ----------
                   void OnGUI()
                   {
@@ -215,6 +261,7 @@ jobs:
                       GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1));
                       float W = Screen.width / s, H = Screen.height / s;
                       if (GUI.Button(new Rect(4, 4, 44, 28), "UMS")) open = !open;
+                      if (Time.unscaledTime < 8f) GUI.Label(new Rect(52, 8, 200, 24), "UMS ativo");
                       if (open)
                       {
                           GUI.Box(new Rect(4, 36, 210, 200), "Mods");
